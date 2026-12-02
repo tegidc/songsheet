@@ -56,6 +56,8 @@ import { detectKey, formatDetectedKey, parseDeclaredKey } from "../lib/theory/ke
 import { distributeChords, sortCP, syncBarsToPositions } from "../lib/theory/layout";
 import { EMPTY_SONG, abbreviateSectionLabel, isPristineSong, makeEmptySong, makeSection, normalizeSection, renumberSections } from "../sections";
 import type { NbEntry, OWEntry, Section, SectionType, Song, Tab, Tuning } from "../types";
+import { JOURNAL } from "../journal/flag";
+import { JournalApp } from "../journal/JournalApp";
 
 export default function App() {
   const isMobile = useIsMobile();
@@ -892,6 +894,90 @@ export default function App() {
     onRedetect: () => setPinnedSuggestion(liveDetected),
   };
 
+  // App's own windows and dialogs — shared by both layouts.
+  const modals = (
+    <>
+      {authModal && <AuthModal onClose={() => setAuthModal(false)} />}
+      {owWindow && (
+        <OWWindow
+          key={owWindow.entry.id}   /* a different writing is a fresh window: timer state must not carry over */
+          text={owWindow.entry.text}
+          seedWord={owWindow.entry.seedWord}
+          onChange={changeOW}
+          onClose={closeOW}
+          timerStart={owWindow.timer}
+          onDrillDown={(word: string) => newObjectWriting(word, TIMER_OPTS[1])}
+          onSaveToNotebook={saveOWToNotebook}
+          allSongText={allSongText}
+          footer={owWindow.entry.imported ? (
+            <>
+              {owCloudMsg && (
+                <span className="text-[11px] text-muted-foreground/70 mr-1" style={{ fontFamily: MONO }}>{owCloudMsg}</span>
+              )}
+              <button onClick={owUpdateOriginal}
+                className="text-[12px] px-2.5 py-1 border border-border rounded-sm text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
+                style={{ fontFamily: MONO }}>Update original</button>
+              <button onClick={() => owSaveAsNew("Saved as a new writing.")}
+                className="text-[12px] px-2.5 py-1 border border-border rounded-sm text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
+                style={{ fontFamily: MONO }}>Save as new</button>
+            </>
+          ) : undefined}
+          isMobile={isMobile} />
+      )}
+      {showOWPicker && (
+        <OWCloudPicker
+          onImport={row => importOWFromCloud(row.seed_word, row.body, row.id)}
+          onClose={() => setShowOWPicker(false)} />
+      )}
+      {owCloudConfirm && (
+        <ConfirmDialog
+          title="Overwrite the original with this version?"
+          detail={owCloudConfirm.detail}
+          note="The old version is gone — this replaces it in the Object Writing cloud."
+          confirmLabel="Overwrite" cancelLabel="Cancel" destructive
+          onConfirm={owConfirmUpdateOriginal}
+          onCancel={() => setOwCloudConfirm(null)} />
+      )}
+    </>
+  );
+
+  // The journal layout (Photo Journal's shape) — desktop, opt-in, see journal/flag.ts.
+  // Same song, same state, same saves: only the arrangement differs.
+  if (JOURNAL && !isMobile) {
+    return (
+      <PlayProvider fretboardChords={song.fretboardChords} capsLock={tab === "chords"}>
+        <span ref={charRef} aria-hidden
+          style={{ visibility: "hidden", position: "fixed", top: 0, left: 0, fontFamily: SHEET, fontSize: FS + "px", whiteSpace: "pre" }}>0</span>
+        <JournalApp
+          song={song} user={user} currentProjectId={currentProjectId} prefix={currentProjectPrefixRef.current}
+          autoSaveState={autoSaveState} tab={tab} switchTab={switchTab}
+          updateSong={updateSong} updateSection={updateSection} addSection={addSection}
+          dupSection={dupSection} delSection={delSection} moveSection={moveSection}
+          toggleNaming={toggleNaming} splitSection={splitSection}
+          loadProject={loadProject} newSong={newSong} signOut={signOut} openAuth={() => setAuthModal(true)}
+          analysisProps={analysisProps} pickerSuggestions={pickerSuggestions} chordRow={chordRow} cycleRow={cycleRow}
+          activeKey={activeKey} activeKeyName={activeKeyName} nashville={nashville} setNashville={setNashville}
+          sameFirst={!!sameFirst} activeGridRef={activeGridRef}
+          addFretboardChord={addFretboardChord} removeFretboardChord={removeFretboardChord}
+          chordsClipboard={chordsClipboard} setChordsClipboard={setChordsClipboard}
+          lyricSelection={lyricSelection}
+          selectWord={w => setLyricSelection(prev => ({ word: w, seq: (prev?.seq ?? 0) + 1 }))}
+          handleObjectWrite={handleObjectWrite}
+          charWidth={charWidth}
+          onFinalUpdate={(id, pt) => {
+            const patch = { ...pt };
+            if (pt.chordPositions && !pt.chordBars) patch.chordBars = sortCP(pt.chordPositions).map(cp => cp.chord);
+            setSong(prev => ({ ...prev, sections: prev.sections.map(sec => sec.id === id ? { ...sec, ...patch } : sec) }));
+          }}
+          openOW={e => openOW(e, null, true)} newObjectWriting={() => newObjectWriting()}
+          deleteOWEntry={deleteOWEntry} openOWPicker={() => setShowOWPicker(true)}
+          showGlobalOW={showGlobalOW} setShowGlobalOW={setShowGlobalOW}
+          createSongFromOW={createSongFromOW} importOW={importOWFromCloud} deleteCloudOW={deleteCloudOW}
+          modals={modals} />
+      </PlayProvider>
+    );
+  }
+
   return (
     <PlayProvider fretboardChords={song.fretboardChords} capsLock={tab === "chords" && !isMobile}>
     <div className="min-h-screen bg-background overflow-x-clip" style={{ fontFamily: SANS }}>
@@ -1459,48 +1545,7 @@ export default function App() {
         word={selectedWord}
         onStart={w => (w ? handleObjectWrite(w) : newObjectWriting())} />
 
-      {/* Modals */}
-      {authModal && <AuthModal onClose={() => setAuthModal(false)} />}
-      {owWindow && (
-        <OWWindow
-          key={owWindow.entry.id}   /* a different writing is a fresh window: timer state must not carry over */
-          text={owWindow.entry.text}
-          seedWord={owWindow.entry.seedWord}
-          onChange={changeOW}
-          onClose={closeOW}
-          timerStart={owWindow.timer}
-          onDrillDown={(word: string) => newObjectWriting(word, TIMER_OPTS[1])}
-          onSaveToNotebook={saveOWToNotebook}
-          allSongText={allSongText}
-          footer={owWindow.entry.imported ? (
-            <>
-              {owCloudMsg && (
-                <span className="text-[11px] text-muted-foreground/70 mr-1" style={{ fontFamily: MONO }}>{owCloudMsg}</span>
-              )}
-              <button onClick={owUpdateOriginal}
-                className="text-[12px] px-2.5 py-1 border border-border rounded-sm text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
-                style={{ fontFamily: MONO }}>Update original</button>
-              <button onClick={() => owSaveAsNew("Saved as a new writing.")}
-                className="text-[12px] px-2.5 py-1 border border-border rounded-sm text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
-                style={{ fontFamily: MONO }}>Save as new</button>
-            </>
-          ) : undefined}
-          isMobile={isMobile} />
-      )}
-      {showOWPicker && (
-        <OWCloudPicker
-          onImport={row => importOWFromCloud(row.seed_word, row.body, row.id)}
-          onClose={() => setShowOWPicker(false)} />
-      )}
-      {owCloudConfirm && (
-        <ConfirmDialog
-          title="Overwrite the original with this version?"
-          detail={owCloudConfirm.detail}
-          note="The old version is gone — this replaces it in the Object Writing cloud."
-          confirmLabel="Overwrite" cancelLabel="Cancel" destructive
-          onConfirm={owConfirmUpdateOriginal}
-          onCancel={() => setOwCloudConfirm(null)} />
-      )}
+      {modals}
       {showGlobalOW && (
         <StandaloneOWWindow
           timerStart={TIMER_OPTS[3]}

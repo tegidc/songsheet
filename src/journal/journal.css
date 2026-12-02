@@ -1,0 +1,160 @@
+/*
+ * The journal layout, after Photo Journal's contact sheet (Design/Songsheet
+ * Journal.html). Scoped under .jn so nothing leaks into the classic layout.
+ * Colours come from the Journal theme face (themes.ts), read through the same
+ * variables as everything else; the few greys Photo Journal adds are here.
+ */
+.jn {
+  --hair: #E7E7E3; --dash: #C9C9C4; --faint: #B9B9B4; --dim: #A8A8A3; --wash: #EAEAE6;
+  --red: #B7321B; --detail: #4A4A47; --tile: #E2E2DE; --rebate: #6F6F6B;
+  --jsans: var(--font-body); --jmono: var(--font-label);
+  min-height: 100vh; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--ink); font-family: var(--jmono); font-size: 12px;
+}
+.jn button { cursor: pointer; } /* Tailwind's preflight already resets the rest — a stronger reset here would strip the borders off existing components */
+.jn .red { color: var(--red); }
+
+/* Running header */
+.jn-hdr { position: sticky; top: 0; z-index: 20; background: var(--bg); display: flex; align-items: center; gap: 22px; padding: 0 22px; height: 46px; border-bottom: 1px solid var(--ink); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; }
+.jn-hdr .tabs { display: flex; gap: 18px; }
+.jn-hdr .tabs button { color: var(--rebate); letter-spacing: .06em; text-transform: uppercase; padding-bottom: 1px; border-bottom: 1px solid transparent; }
+.jn-hdr .tabs button.on { color: var(--ink); border-bottom-color: var(--ink); }
+.jn-hdr .tabs button:hover { color: var(--ink); }
+.jn-hdr .lib { margin-left: auto; }
+
+/* The scale under the header */
+.jn-sub { display: flex; align-items: center; gap: 22px; padding: 16px 22px 0; font-size: 12.5px; }
+.jn-sub > button { color: var(--rebate); border-bottom: 1px solid transparent; }
+.jn-sub > button.on { color: var(--ink); border-bottom-color: var(--ink); }
+.jn-sub > button:hover { color: var(--ink); }
+.jn-sub .n { color: var(--rebate); margin-left: 5px; }
+.jn-icons { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.jn-ib { width: 26px; height: 26px; border: 1px solid #8A8A86 !important; border-radius: 4px; display: inline-grid; place-items: center; color: var(--ink); font-size: 11px; }
+.jn-ib.on { background: var(--ink) !important; color: var(--bg) !important; border-color: var(--ink) !important; }
+.jn-ib svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.3; }
+.jn-ii { width: 22px; height: 22px; border: 1px solid #8A8A86 !important; border-radius: 3px; display: inline-grid; place-items: center; font-size: 11px; }
+.jn-ii.on { background: var(--ink) !important; color: var(--bg) !important; border-color: var(--ink) !important; }
+
+.jn-body { flex: 1; }
+.jn-page { padding: 20px 40px 40px; max-width: 1240px; }
+.jn-heading { display: flex; align-items: baseline; gap: 14px; margin-bottom: 14px; font-size: 11.5px; color: var(--rebate); }
+.jn-heading .arr { font-size: 16px; color: var(--ink); padding: 0 2px; }
+.jn-heading .arr:disabled { color: var(--faint); cursor: default; }
+.jn-heading .title { font: 500 26px var(--jsans); color: var(--ink); letter-spacing: -.01em; }
+.jn-heading input.title { background: transparent; border: 0; border-bottom: 1px solid transparent; outline: none; min-width: 6ch; }
+.jn-heading input.title:focus, .jn-heading input.title:hover { border-bottom-color: var(--dash); }
+.jn-heading input.title::placeholder { color: var(--faint); }
+.jn-facts { margin-left: auto; display: flex; gap: 14px; align-items: baseline; }
+.jn-facts input { font: 11.5px var(--jmono); color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid var(--dash); outline: none; padding: 0; text-align: center; }
+.jn-facts input:focus { border-bottom-color: var(--ink); }
+.jn-facts input::placeholder { color: var(--faint); }
+
+/* The line across the top: days of a month, or sections of a song */
+.jn-line { display: grid; border-top: 1px solid var(--ink); }
+.jn-dl { padding-top: 8px; min-height: 64px; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; min-width: 0; }
+.jn-dl.cur, .jn-dl:hover { background: var(--wash); }
+.jn-dl .wd { font-size: 9px; color: #C2C2BD; }
+.jn-dl .n { font-size: 10.5px; color: #BFBFBA; }
+.jn-dl.has .n { color: var(--ink); }
+.jn-dl.future .n { color: #D6D6D1; }
+.jn-dl .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); display: block; }
+.jn-dl .dot.w { background: var(--ink); }
+.jn-dl .dot.r { background: transparent; border: 1px solid var(--red); }
+.jn-dl.sec { padding: 8px 8px 0; align-items: flex-start; border-left: 1px solid var(--hair); }
+.jn-dl.sec .n { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; text-transform: lowercase; }
+.jn-dl.sec .wd { font-size: 9.5px; }
+.jn-dl .dots { display: flex; gap: 4px; }
+.jn-dl.add { align-items: center; justify-content: center; color: var(--rebate); font-size: 14px; }
+.jn-add { display: flex; gap: 16px; padding: 8px 0 0; font-size: 12px; color: var(--rebate); flex-wrap: wrap; }
+.jn-add button:hover { color: var(--ink); }
+
+.jn-block { display: flex; gap: 34px; margin-top: 26px; align-items: flex-start; }
+.jn-left { width: 560px; flex: none; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.jn-left.wide { width: 680px; }
+.jn-side { flex: 1; min-width: 0; min-height: 380px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 64px; }
+.jn-cells { display: flex; flex-wrap: wrap; gap: 3px; }
+.jn-cells i { width: 15px; height: 10px; background: var(--tile); display: block; cursor: pointer; }
+.jn-cells i.d { background: var(--dim); }
+.jn-cells i.cur { background: var(--ink); }
+.jn-cells i.gap { width: 8px; background: transparent; cursor: default; }
+.jn-kv { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 11.5px; color: var(--rebate); min-height: 20px; }
+.jn-kv .v { color: var(--ink); }
+.jn-kv a, .jn-link { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.jn-lab { font-size: 11.5px; color: var(--rebate); margin-top: 12px; }
+.jn-spacer { flex: 1; min-height: 24px; }
+.jn-date { font-size: 11px; color: var(--rebate); text-transform: uppercase; }
+.jn-album { font: 500 17px var(--jsans); display: flex; justify-content: space-between; align-items: center; }
+.jn-note { font: 12.5px/1.5 var(--jsans); color: var(--detail); }
+.jn-hr { border-top: 1px solid var(--hair); margin: 12px 0 8px; }
+.jn-ghost { color: var(--rebate) !important; text-decoration: underline; text-underline-offset: 3px; }
+.jn-ghost:hover { color: var(--ink) !important; }
+.jn-go { height: 26px; padding: 0 14px !important; background: var(--ink) !important; color: var(--bg) !important; font-size: 11.5px; }
+.jn-empty { color: var(--faint); font-size: 12px; }
+
+/* The day's writing, as the photo */
+.jn-paper { background: #FBFBF8; box-shadow: 0 1px 1.5px rgba(0,0,0,.18); padding: 26px 34px; min-height: 380px; }
+.jn-paper .entry { cursor: pointer; }
+.jn-paper .entry + .entry { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--hair); }
+.jn-paper .prompt { font: 500 22px var(--jsans); margin-bottom: 2px; }
+.jn-paper .when { font-size: 11px; color: var(--rebate); margin-bottom: 14px; }
+.jn-paper p { font: 14px/1.65 var(--jsans); color: var(--detail); margin: 0 0 10px; white-space: pre-wrap; }
+.jn-paper.none { display: flex; align-items: center; justify-content: center; color: var(--faint); }
+
+/* Songs, as the Archive */
+.jn-list { padding: 4px 22px 30px; }
+.jn-yr { display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--rebate); margin: 18px 0 2px; }
+.jn-yr::after { content: ""; flex: 1; border-top: 1px dashed var(--dash); }
+.jn-row { display: grid; grid-template-columns: 90px minmax(0,1fr) 60px 100px 30px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--hair); font-size: 12.5px; cursor: pointer; }
+.jn-row:hover .t { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--dash); }
+.jn-row .d { color: var(--rebate); font-size: 12px; }
+.jn-row .t { font: 15px var(--jsans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jn-row.open .t, .jn-row.cur .t { font-weight: 500; }
+.jn-row .c { text-align: right; color: var(--rebate); padding-right: 14px; }
+.jn-row .s.muted { color: var(--rebate); }
+.jn-opened { padding: 4px 0 18px 90px; border-bottom: 1px solid var(--hair); display: flex; flex-direction: column; gap: 12px; }
+.jn-opened .secs { display: flex; gap: 3px; flex-wrap: wrap; }
+.jn-opened .secs i { height: 10px; background: var(--dim); display: block; }
+.jn-opened .secs i.e { background: var(--tile); }
+.jn-opened .btnrow { display: flex; gap: 10px; align-items: center; font-size: 12px; flex-wrap: wrap; }
+.jn-opened .btnrow .b { border: 1px solid #8A8A86; padding: 4px 10px; }
+.jn-opened .btnrow .b:hover { border-color: var(--ink); }
+.jn-opened .muted { color: var(--rebate); }
+.jn-words { display: flex; gap: 12px; color: var(--faint); }
+.jn-words button.on { color: var(--ink); border-bottom: 1px solid var(--ink); }
+.jn-words button:hover { color: var(--ink); }
+.jn-erow { display: grid; grid-template-columns: 90px 170px minmax(0,1fr) 160px; gap: 16px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--hair); cursor: pointer; }
+.jn-erow .d { color: var(--rebate); }
+.jn-erow .p { font: 500 15px var(--jsans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jn-erow .x { font: 13px var(--jsans); color: var(--detail); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jn-erow .u { text-align: right; color: var(--rebate); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Bottom line */
+.jn-status { position: sticky; bottom: 0; z-index: 20; background: var(--bg); border-top: 1px solid var(--ink); padding: 0 22px; height: 36px; font-size: 12px; display: flex; gap: 20px; align-items: center; justify-content: flex-end; }
+.jn-status .lead { margin-right: auto; color: var(--rebate); display: flex; gap: 14px; }
+.jn-status .box { border: 1px solid var(--ink) !important; padding: 3px 10px !important; }
+
+/* Sheets come down under the header */
+.jn-veil { position: fixed; inset: 46px 0 0; background: rgba(245,245,242,.6); z-index: 30; }
+.jn-sheet { position: fixed; top: 46px; left: 22px; right: 22px; max-width: 760px; z-index: 31; border: 1px solid var(--ink); border-top: 0; background: var(--bg); box-shadow: 0 12px 30px rgba(0,0,0,.16); padding: 12px 16px 14px; font-size: 11.5px; }
+.jn-sheet .t { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--ink); padding-bottom: 6px; margin-bottom: 10px; }
+.jn-sheet .t b { font: 500 14px var(--jsans); }
+.jn-sheet .line { display: flex; align-items: center; gap: 14px; min-height: 30px; }
+.jn-sheet .l { width: 130px; color: var(--rebate); flex: none; }
+.jn-sheet .btns { display: flex; justify-content: flex-end; gap: 18px; align-items: center; margin-top: 12px; }
+.jn-sheet .hint { color: var(--rebate); margin-left: 6px; }
+
+/* Existing panels living in the side column lose their boxes */
+.jn-side .jn-tool > * { border-radius: 0 !important; }
+.jn-inline { font: 12px var(--jsans); color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid transparent; outline: none; text-align: right; min-width: 0; width: 60%; }
+.jn-inline:focus, .jn-inline:hover { border-bottom-color: var(--dash); }
+.jn-inline::placeholder { color: var(--faint); }
+.jn-tool { display: flex; flex-direction: column; gap: 8px; }
+.jn-side .jn-tool + .jn-tool { margin-top: 12px; }
+.jn-selector { border-top: 1px solid var(--ink); margin: 0 -20px 0 -20px; }
+.jn-final { padding: 26px 30px; min-height: 0; overflow-x: auto; }
+/* The journal's own buttons take their size from where they sit (theme.css gives buttons a 16px base) */
+.jn-hdr button, .jn-sub > button, .jn-status button, .jn-words button, .jn-heading button, .jn-add button,
+.jn-facts button, .jn-sheet button, .jn-opened button, .jn-paper button, .jn-side > button, .jn-left > button,
+.jn-list button.jn-link, .jn-row button { font-family: inherit; font-size: inherit; letter-spacing: inherit; line-height: inherit; }
+.jn-heading .arr { font-size: 16px; }
+.jn-go { font-size: 11.5px !important; }

@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Songsheet — in the shape of Photo Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+@font-face { font-family: Plex Sans; src: url("../../../Fuji Tool/App/Fonts/IBMPlexSans-Regular.ttf"), local("IBM Plex Sans"); }
+@font-face { font-family: Plex Sans; font-weight: 500; src: url("../../../Fuji Tool/App/Fonts/IBMPlexSans-Medium.ttf"), local("IBM Plex Sans Medium"); }
+@font-face { font-family: Plex Mono; src: url("../../../Fuji Tool/App/Fonts/IBMPlexMono-Regular.ttf"), local("IBM Plex Mono"); }
+@font-face { font-family: Plex Mono; font-weight: 500; src: url("../../../Fuji Tool/App/Fonts/IBMPlexMono-Medium.ttf"), local("IBM Plex Mono Medium"); }
+:root { --paper:#F5F5F2; --ink:#161616; --rebate:#6F6F6B; --hair:#E7E7E3; --dash:#C9C9C4; --faint:#B9B9B4; --dim:#A8A8A3; --wash:#EAEAE6; --red:#B7321B; --detail:#4A4A47; --tile:#E2E2DE;
+  --sans: "Plex Sans", "IBM Plex Sans", "Helvetica Neue", sans-serif; --mono: "Plex Mono", "IBM Plex Mono", Menlo, monospace; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #D9D9D5; font-family: var(--mono); color: var(--ink); font-size: 12px; padding: 14px 20px 50px; }
+button { font: inherit; color: inherit; cursor: pointer; background: transparent; border: 0; padding: 0; }
+
+.outside { max-width: 1080px; margin: 0 auto 6px; display: flex; gap: 6px 16px; align-items: center; flex-wrap: wrap; }
+.outside .grp { font: 11px var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: .05em; margin-left: 6px; }
+.outside button { font: 11.5px var(--mono); color: var(--rebate); border-bottom: 1px solid transparent; }
+.outside button.on { color: var(--ink); border-bottom-color: var(--ink); }
+.say { max-width: 1080px; margin: 6px auto 12px; font: 12.5px/1.5 var(--sans); color: var(--detail); min-height: 38px; }
+
+.win { max-width: 1080px; margin: 0 auto 18px; background: var(--paper); border: 1px solid #BDBDB7; border-radius: 10px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.14); position: relative; }
+.hdr { display: flex; align-items: center; gap: 22px; padding: 12px 22px; border-bottom: 1px solid var(--ink); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.lights { display: flex; gap: 8px; margin-right: 8px; } .lights i { width: 11px; height: 11px; border-radius: 50%; display: block; background: #D3D3CE; }
+.tabs { display: flex; gap: 18px; align-items: center; } .tabs button { color: var(--rebate); letter-spacing: .06em; } .tabs button.on { color: var(--ink); border-bottom: 1px solid var(--ink); }
+.hdr .lib { margin-left: auto; }
+
+.sub { display: flex; align-items: center; gap: 22px; padding: 16px 22px 0; font-size: 12.5px; }
+.sub button { color: var(--rebate); } .sub button.on { color: var(--ink); border-bottom: 1px solid var(--ink); }
+.sub .n { color: var(--rebate); margin-left: 5px; }
+.icons { margin-left: auto; display: flex; gap: 6px; }
+.ib { width: 26px; height: 26px; border: 1px solid #8A8A86; border-radius: 4px; display: inline-grid; place-items: center; color: var(--ink); font-size: 11px; }
+.ib.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.ib svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.3; }
+.ii { width: 22px; height: 22px; border: 1px solid #8A8A86; border-radius: 3px; display: inline-grid; place-items: center; font-size: 11px; }
+.ii.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+.page { padding: 20px 40px 30px; min-height: 610px; }
+.heading { display: flex; align-items: baseline; gap: 18px; margin-bottom: 14px; font-size: 11px; color: var(--rebate); }
+.heading b { font: 500 26px var(--sans); color: var(--ink); letter-spacing: -.01em; }
+.heading .arr { font-size: 16px; color: var(--ink); }
+.heading .facts { margin-left: auto; display: flex; gap: 14px; } .heading .facts u { text-decoration: none; color: var(--ink); }
+
+/* the line across the top: days of a month, or sections of a song */
+.dayline { display: grid; border-top: 1px solid var(--ink); }
+.dl { padding-top: 8px; min-height: 64px; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; }
+.dl.cur, .dl:hover { background: var(--wash); }
+.dl .wd { font-size: 9px; color: #C2C2BD; } .dl .n { font-size: 10.5px; color: #BFBFBA; } .dl.has .n { color: var(--ink); }
+.dl .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); } .dl .dot.w { background: var(--ink); }
+.dl .dot.r { background: transparent; border: 1px solid var(--red); }
+.dl.sec { padding: 8px 6px 0; align-items: flex-start; border-left: 1px solid var(--hair); }
+.dl.sec .n { font-size: 11px; } .dl.sec .wd { font-size: 9.5px; }
+.dl.sec .dots { display: flex; gap: 4px; }
+
+.block { display: flex; gap: 34px; margin-top: 26px; align-items: flex-start; }
+.left { width: 540px; flex: none; display: flex; flex-direction: column; gap: 18px; }
+.cells { display: flex; flex-wrap: wrap; gap: 3px; }
+.cells i { width: 15px; height: 10px; background: var(--tile); display: block; } .cells i.d { background: var(--dim); } .cells i.cur { background: var(--ink); }
+.cells i.gap { width: 8px; background: transparent; }
+.side { flex: 1; min-height: 380px; display: flex; flex-direction: column; gap: 4px; }
+.kv { display: flex; justify-content: space-between; align-items: baseline; font-size: 11.5px; color: var(--rebate); min-height: 19px; }
+.kv u { color: var(--ink); text-underline-offset: 3px; }
+.kv .v { color: var(--ink); }
+.lab { font-size: 11.5px; color: var(--rebate); margin-top: 10px; }
+.notes { font: 12.5px/1.5 var(--sans); color: var(--detail); }
+.spacer { flex: 1; min-height: 20px; }
+.date { font-size: 11px; color: var(--rebate); }
+.album { font: 500 17px var(--sans); display: flex; justify-content: space-between; align-items: center; }
+.red { color: var(--red); }
+.hr { border-top: 1px solid var(--hair); margin: 10px 0 6px; }
+
+/* the writing page, as the photo */
+.paperpage { width: 540px; min-height: 380px; background: #FBFBF8; box-shadow: 0 1px 1.5px rgba(0,0,0,.18); padding: 26px 34px; }
+.paperpage .prompt { font: 500 22px var(--sans); margin-bottom: 4px; }
+.paperpage .when { font-size: 11px; color: var(--rebate); margin-bottom: 16px; }
+.paperpage p { font: 14px/1.65 var(--sans); color: var(--detail); margin: 0 0 10px; }
+.paperpage mark { background: none; color: var(--ink); border-bottom: 1px solid var(--ink); }
+
+/* chords */
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--ink); }
+.bar { font: 500 24px var(--sans); padding: 10px 12px 14px; border-left: 1px solid var(--hair); border-bottom: 1px solid var(--hair); min-height: 62px; position: relative; }
+.bar:nth-child(4n+1) { border-left-color: var(--faint); }
+.bar .ix { position: absolute; top: 5px; right: 7px; font: 9.5px var(--mono); color: var(--faint); }
+.bar.empty { color: #CFCFCA; font-weight: 400; }
+.bar.sel { outline: 1px solid var(--ink); outline-offset: -1px; }
+.bar.kept { color: var(--faint); }
+.bar sup { font-size: 13px; }
+.lyr { font: 12px/1.4 var(--sans); color: var(--rebate); margin-top: -8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0 2px; }
+.chip { font: 500 13px var(--sans); border: 1px solid #8A8A86; padding: 3px 9px 4px; border-radius: 3px; }
+.chip.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.chip.out { border-style: dashed; color: var(--rebate); }
+.keyline { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11.5px; color: var(--rebate); margin-top: 6px; }
+.keyline b { color: var(--ink); font-weight: 500; border-bottom: 1px solid var(--ink); }
+.keyline .on { color: var(--ink); border-bottom: 1px solid var(--ink); }
+.joinbox { border: 1px solid var(--ink); padding: 12px 14px; margin-top: 10px; font-size: 11.5px; }
+.joinbox .h { display: flex; gap: 12px; color: var(--rebate); } .joinbox .h b { color: var(--ink); font-weight: 500; }
+.joinbox .ctx { margin: 6px 0 0; color: var(--rebate); line-height: 1.5; }
+.joinbox .run { margin-top: 8px; display: flex; gap: 14px; font: 500 17px var(--sans); }
+.joinbox .run .k { color: var(--faint); } .joinbox .run .a { color: var(--dim); }
+.joinbox .btns { display: flex; gap: 16px; align-items: center; margin-top: 10px; }
+.go { height: 26px; padding: 0 14px; background: var(--ink); color: var(--paper); font-size: 11.5px; }
+.ghost { color: var(--rebate); text-decoration: underline; text-underline-offset: 3px; }
+.fret { display: grid; grid-template-columns: 18px repeat(12, 1fr); margin-top: 6px; }
+.fret span { height: 10px; border-bottom: 1px solid var(--dim); border-right: 1px solid var(--hair); position: relative; }
+.fret span.d::after { content: ""; position: absolute; left: 50%; top: 100%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--ink); }
+
+/* lyrics */
+.lines { border-top: 1px solid var(--ink); }
+.ln { display: grid; grid-template-columns: 1fr 34px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--hair); font: 16px/1.4 var(--sans); }
+.ln .syl { font: 11px var(--mono); color: var(--faint); text-align: right; }
+.ln.cur { box-shadow: inset 2px 0 0 var(--ink); padding-left: 10px; }
+.ln.empty { color: var(--faint); }
+.words { display: flex; flex-wrap: wrap; gap: 4px 12px; font: 13px var(--sans); }
+.words span { color: var(--detail); } .words .w { color: var(--ink); font-weight: 500; }
+
+/* final, as a print */
+.print { width: 540px; background: #FBFBF8; box-shadow: 0 1px 1.5px rgba(0,0,0,.18); padding: 28px 36px 34px; }
+.print h2 { font: 500 20px var(--sans); margin: 0 0 2px; }
+.print .facts { font-size: 10.5px; color: var(--rebate); margin-bottom: 18px; }
+.print .s { font-size: 10px; color: var(--rebate); text-transform: lowercase; margin: 14px 0 2px; }
+.print .l { font: 13.5px var(--sans); line-height: 1; margin: 0 0 6px; }
+.print .seg { display: inline-flex; flex-direction: column; vertical-align: bottom; }
+.print .c { font: 500 11px var(--mono); height: 15px; }
+.print .t { white-space: pre; line-height: 1.3; }
+.print .bars2 { font: 500 12px var(--mono); letter-spacing: .02em; }
+
+/* songs list, as the archive */
+.list { padding: 4px 22px 20px; min-height: 560px; }
+.yr { display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--rebate); margin: 18px 0 2px; }
+.yr::after { content: ""; flex: 1; border-top: 1px dashed var(--dash); }
+.row { display: grid; grid-template-columns: 90px 1fr 60px 90px 30px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--hair); font-size: 12.5px; cursor: pointer; }
+.row .d { color: var(--rebate); font-size: 12px; }
+.row .t { font: 15px var(--sans); }
+.row.open .t { font-weight: 500; }
+.row .c { text-align: right; color: var(--rebate); padding-right: 14px; }
+.row .s.muted { color: var(--rebate); }
+.opened { padding: 4px 0 16px 90px; border-bottom: 1px solid var(--hair); display: flex; flex-direction: column; gap: 12px; width: 70%; }
+.opened .secs { display: flex; gap: 3px; }
+.opened .secs i { height: 10px; background: var(--dim); display: block; } .opened .secs i.e { background: var(--tile); }
+.opened .btnrow { display: flex; gap: 10px; align-items: center; font-size: 12px; }
+.opened .btnrow .b { border: 1px solid #8A8A86; padding: 4px 10px; }
+.opened .btnrow .muted { color: var(--rebate); margin-right: 6px; }
+
+/* entries list */
+.erow { display: grid; grid-template-columns: 90px 160px 1fr 120px; gap: 16px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--hair); }
+.erow .d { color: var(--rebate); } .erow .p { font: 500 15px var(--sans); } .erow .x { font: 13px var(--sans); color: var(--detail); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .erow .u { text-align: right; color: var(--rebate); }
+
+/* status, as Photo Journal's bottom line */
+.status { border-top: 1px solid var(--ink); padding: 7px 22px; font-size: 12px; display: flex; gap: 20px; align-items: center; justify-content: flex-end; }
+.status .box { border: 1px solid var(--ink); padding: 3px 10px; }
+.status u { text-decoration: underline; text-underline-offset: 3px; }
+.status .left { margin-right: auto; color: var(--rebate); width: auto; flex-direction: row; gap: 14px; }
+
+/* sheets come down under the header */
+.rsheet { position: absolute; top: 42px; left: 22px; right: 22px; z-index: 3; border: 1px solid var(--ink); border-top: 0; background: var(--paper); box-shadow: 0 12px 30px rgba(0,0,0,.16); padding: 12px 16px 14px; font-size: 11.5px; }
+.rsheet .t { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--ink); padding-bottom: 6px; margin-bottom: 12px; }
+.rsheet .t b { font: 500 14px var(--sans); }
+.rsheet .line { display: flex; align-items: center; gap: 14px; min-height: 30px; }
+.rsheet .l { width: 120px; color: var(--rebate); flex: none; }
+.rsheet .w { color: var(--faint); } .rsheet .w.on { color: var(--ink); border-bottom: 1px solid var(--ink); }
+.rsheet .btns { display: flex; justify-content: flex-end; gap: 18px; align-items: center; margin-top: 12px; }
+.rsheet .prompt { font: 500 28px var(--sans); }
+.rsheet .write { font: 15px/1.7 var(--sans); color: var(--detail); min-height: 230px; border-top: 1px solid var(--hair); padding-top: 12px; margin-top: 8px; }
+.rsheet .write .caret { display: inline-block; width: 1px; height: 18px; background: var(--ink); vertical-align: -3px; animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.veil { position: absolute; inset: 42px 0 0; background: rgba(245,245,242,.55); z-index: 2; }
+
+.notesout { max-width: 1080px; margin: 18px auto 0; font: 12.5px/1.6 var(--sans); color: var(--detail); }
+.notesout h3 { font: 500 11px var(--mono); color: var(--ink); text-transform: uppercase; letter-spacing: .05em; margin: 18px 0 6px; }
+.notesout table { border-collapse: collapse; width: 100%; font-size: 12px; }
+.notesout td { border-top: 1px solid #C9C9C4; padding: 5px 10px 5px 0; vertical-align: top; }
+.notesout td:first-child { font-family: var(--mono); font-size: 11.5px; white-space: nowrap; width: 150px; }
+.ask td:first-child { color: var(--red); }
+</style>
+</head>
+<body>
+
+<div class="outside" id="outside"></div>
+<p class="say" id="say"></p>
+<div class="win" id="win"></div>
+
+<div class="notesout">
+  <h3>The shape</h3>
+  <table>
+    <tr><td>songs</td><td>As Archive. One line per song: date started, title, sections, one word. Red only on a word that needs doing (<b>chords<span class="red">?</span></b>, <b>lyrics<span class="red">?</span></b>). The (i) opens the row: its sections as cells, the facts, and the four ways in.</td></tr>
+    <tr><td>journal</td><td>As Journal. The month line: ink dot for a day's object writing, grey for a day a song was worked on. The day's writing is the photo; the songs touched that day are the cells under it. <b>month · entries</b> as Photo Journal has them.</td></tr>
+    <tr><td>song</td><td>The same shape again. The song's title in place of the month, ‹ › to the next song. The line across the top is the song's sections instead of days: ink dot for lyrics, grey for chords, a red ring where one is missing. The section's work is the photo; the whole song's bars are the cells; the side is the tools for that section.</td></tr>
+    <tr><td>create · lyrics · chords · final</td><td>The four stages stay, as the scale under the header, where Photo Journal has <b>everything · month · entries</b>.</td></tr>
+    <tr><td>write</td><td>Where Photo Journal's bottom line has <b>write 76</b>, Songsheet's has <b>write 1</b> until today's object writing is done. It comes down as a sheet first thing each day; Escape puts it away.</td></tr>
+    <tr><td>selector</td><td>No dark panel. It is the side column on Chords: in key, colour, fretboard, then the key line and ideas · joins · bridge.</td></tr>
+    <tr><td>settings</td><td>A sheet, ⌘, — play sound, fretboard sound, chord function, numerals. No themes: light only, as Photo Journal.</td></tr>
+  </table>
+  <h3>Not here</h3>
+  <table>
+    <tr><td>other journals</td><td>Songsheet stands on its own. The title is just the title: no menu to Photo Journal or the others until they've been used.</td></tr>
+    <tr><td>phone</td><td>Comes after the desktop is settled.</td></tr>
+  </table>
+  <h3>To choose</h3>
+  <table class="ask">
+    <tr><td>1 · tab names</td><td>SONGS · JOURNAL · SONG, or SONGS · JOURNAL · SHEET?</td></tr>
+    <tr><td>2 · the day</td><td>A day's cells: the songs touched that day (as shown), or every piece of writing that day?</td></tr>
+    <tr><td>3 · chords size</td><td>Chord names at 24px in the bar grid, as shown, or larger like the current app?</td></tr>
+  </table>
+</div>
+
+<script>
+const ICON = {
+  play: '<svg viewBox="0 0 16 16"><path d="M3 6h2.5L9 3v10l-3.5-3H3z"/><path d="M11 5.5c1 1.2 1 3.8 0 5"/></svg>',
+  nash: '<span style="font:500 11px var(--mono)">1·5</span>',
+  copy: '<svg viewBox="0 0 16 16"><rect x="5" y="5" width="8" height="8"/><path d="M3 11V3h8"/></svg>',
+  out:  '<svg viewBox="0 0 16 16"><path d="M8 3v7M5 7l3 3 3-3M3 13h10"/></svg>',
+  plus: '<svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>',
+  rand: '<svg viewBox="0 0 16 16"><path d="M3 5h3l4 6h3M3 11h3l4-6h3"/></svg>',
+};
+
+// ── the song ─────────────────────────────────────────────────────
+const SONG = { title: 'Rose Road', key: 'G', bpm: 92, sig: '4/4', capo: 2 };
+const SECS = [
+  { id: 'intro',  l: 'intro',   t: 'I', bars: ['G','Cadd9','G','D'], lyr: [] },
+  { id: 'v1',     l: 'verse',   t: 'V', bars: ['G','Em','C','G','G','Em','C','D'],
+    lyr: ['Kettle on the window, steam across the glass', 'Your coat still on the hook where you left it last', 'Sunday on the radio, nobody in the hall', 'I keep the light on for the road'] },
+  { id: 'c1',     l: 'chorus',  t: 'C', bars: ['C','G','D','Em','C','G','Bm',''],
+    lyr: ['Rose Road, Rose Road', 'Every house is lit but ours', 'Rose Road, take me slow', 'Back the way the river goes'] },
+  { id: 'v2',     l: 'verse 2', t: 'V', bars: ['G','Em','C','G','','','',''],
+    lyr: ['Postman with the parcel that I never sent', 'Half a dozen reasons and the rent', '', ''] },
+  { id: 'c2',     l: 'chorus',  t: 'C', bars: ['C','G','D','Em','C','G','D','G'], lyr: ['(as before)'] },
+  { id: 'br',     l: 'bridge',  t: 'B', bars: ['Em','C','G','D','Em','C','A♭7',''], lyr: [] },
+  { id: 'c3',     l: 'chorus',  t: 'C', bars: ['C','G','D','Em','C','G','D','G'], lyr: ['(as before)'] },
+  { id: 'out',    l: 'outro',   t: 'O', bars: ['G','Cadd9','G',''], lyr: [] },
+];
+const NASH = { G:'1', Em:'6m', C:'4', D:'5', Bm:'3m', Cadd9:'4<sup>add9</sup>', 'A♭7':'♭2<sup>7</sup>', '': '' };
+const IN_KEY = ['G','Am','Bm','C','D','Em','F♯°'];
+const COLOUR = ['Cm','E♭','F','B♭','D7sus4'];
+
+// ── the journal ──────────────────────────────────────────────────
+const WRITE = { 2:1,3:1,5:1,9:1,10:1,11:1,12:1,16:1,18:1,19:1,23:1,24:1,26:1,28:1,30:1 };
+const SONGDAY = { 4:1,7:1,12:1,14:1,19:1,21:1,28:1,29:1 };
+const ENTRIES = [
+  ['261130','Ladder','A ladder against the gable end, one rung painted…','—'],
+  ['261128','Kettle','The kettle clicks off before it boils, the way…','Rose Road'],
+  ['261126','Station','Platform two at ten past six, nobody…','—'],
+  ['261124','Gloves','One glove on the railing, palm up, as if…','Low Tide, Cork'],
+  ['261123','Radio','Sunday on the radio, the hymn half-heard…','Rose Road'],
+  ['261119','Wall','The wall at the end of the garden is warm…','—'],
+  ['261118','Keys','A drawer of keys to doors we don\'t have…','The Putting Green'],
+];
+
+// ── state ────────────────────────────────────────────────────────
+const VIEWS = [
+  ['songs',   'songs',  'Songs, as the Archive tab: one line a song, one word for where it stands. Red only where something needs doing.'],
+  ['open',    'songs',  'The (i) opens a row, as a shoot opens in the Archive: the sections as cells, the facts, and the four ways into the song.'],
+  ['month',   'journal','Journal, month: an ink dot for each day\'s object writing, grey for a day a song was worked on. The writing is the photo; the songs touched that day are the cells.'],
+  ['entries', 'journal','Journal, entries: every piece of object writing, newest first, with the song it went into.'],
+  ['create',  'song',   'The song, in the same shape. Create: the brief and the writing it came from.'],
+  ['lyrics',  'song',   'Lyrics: the section\'s lines with their syllables. The side has rhymes and words from the writing.'],
+  ['chords',  'song',   'Chords: the section\'s bars, large. The selector is the side column. Joins is open, on the seam into verse 2.'],
+  ['nash',    'song',   'Chords with Nashville on (1·5): numbers only, everywhere, the selector too.'],
+  ['final',   'song',   'Final: the sheet as it prints. The side holds what goes on it.'],
+  ['ow',      'sheet',  'Object writing comes down as a sheet, first thing each day until one is done. Escape puts it away; <b>write 1</b> stays on the bottom line.'],
+  ['settings','sheet',  'Settings, ⌘, — a sheet like Photo Journal\'s. No themes: light only.'],
+];
+let view = 'chords', sec = 'c1', day = 28;
+
+function outside() {
+  const groups = { songs: 'Songs', journal: 'Journal', song: 'Song', sheet: 'Sheets' };
+  let h = '', last = '';
+  for (const [id, g] of VIEWS) {
+    if (g !== last) { h += `<span class="grp">${groups[g]}</span>`; last = g; }
+    h += `<button class="${id === view ? 'on' : ''}" data-v="${id}">${id === 'nash' ? 'nashville' : id === 'ow' ? 'object writing' : id}</button>`;
+  }
+  document.getElementById('outside').innerHTML = h;
+  document.getElementById('say').innerHTML = VIEWS.find(v => v[0] === view)[2];
+}
+
+function header(tab) {
+  const t = ['songs','journal','song'].map(x => `<button class="${x === tab ? 'on' : ''}" data-tab="${x}">${x}</button>`).join('');
+  return `<div class="hdr"><span class="lights"><i></i><i></i><i></i></span><span>Songsheet</span><span class="tabs">${t}</span><span class="lib">Song Book</span></div>`;
+}
+function status(left = '') {
+  return `<div class="status">${left ? `<span class="left">${left}</span>` : ''}<button class="box" data-v="ow">write <span class="red">1</span></button><u>undo</u><span class="ii" style="border-radius:50%;width:18px;height:18px;font-size:10px">i</span></div>`;
+}
+
+// ── songs ─────────────────────────────────────────────────────────
+const SONGS = [
+  ['261201','Rose Road',8,'join','r'],
+  ['261124','Low Tide, Cork',5,'chords','r'],
+  ['261118','The Putting Green',6,'lyrics','r'],
+  ['261109','Wall Song',4,'writing',''],
+  ['261102','Robin Flies Home',7,'done',''],
+  ['261019','Sullivan\'s Lunch',5,'done',''],
+  ['260930','Half a Dozen Reasons',6,'done',''],
+  ['251207','Anna, Mary, Sarah',6,'done',''],
+  ['251115','Corfton',5,'done',''],
+];
+function songs(open) {
+  const word = (w, r) => r ? `${w}<span class="red">?</span>` : `<span class="muted">${w}</span>`;
+  let h = '', yr = '';
+  for (const [d, t, n, w, r] of SONGS) {
+    const y = '20' + d.slice(0, 2);
+    if (y !== yr) { h += `<div class="yr">${y}</div>`; yr = y; }
+    const isOpen = open && t === 'Rose Road';
+    h += `<div class="row ${isOpen ? 'open' : ''}" data-v="open"><span class="d">${d}</span><span class="t">${t}</span><span class="c">${n}</span><span class="s ${r ? '' : 'muted'}">${word(w, r)}</span><span class="ii ${isOpen ? 'on' : ''}">i</span></div>`;
+    if (isOpen) h += `<div class="opened">
+      <div class="secs">${SECS.map(s => `<i class="${s.bars.filter(Boolean).length ? '' : 'e'}" style="width:${s.bars.length * 7}px" title="${s.l}"></i>`).join('')}</div>
+      <div class="btnrow"><span class="muted">G · 92 bpm · 4/4 · capo 2 · 8 sections</span></div>
+      <div class="btnrow"><button class="b" data-v="create">create</button><button class="b" data-v="lyrics">lyrics</button><button class="b" data-v="chords">chords</button><button class="b" data-v="final">final</button><span style="margin-left:auto" class="ghost">rename</span></div>
+    </div>`;
+  }
+  return header('songs') +
+    `<div class="sub"><button class="on">all<span class="n">23</span></button><button>writing<span class="n">6</span></button><button>chords?<span class="n">4</span></button><button>done<span class="n">13</span></button>
+      <span class="icons"><span class="ib" title="New song">${ICON.plus}</span></span></div>
+     <div class="list">${h}</div>` + status();
+}
+
+// ── journal ───────────────────────────────────────────────────────
+function monthline() {
+  let h = '<div class="dayline" style="grid-template-columns:repeat(31,1fr)">';
+  for (let n = 1; n <= 31; n++) {
+    if (n > 30) { h += '<div></div>'; continue; }
+    const wd = 'SMTWTFS'[(n - 1) % 7];
+    const has = WRITE[n] || SONGDAY[n];
+    h += `<div class="dl ${has ? 'has' : ''} ${n === day ? 'cur' : ''}" data-day="${n}"><span class="wd">${wd}</span><span class="n">${n}</span>${WRITE[n] ? '<i class="dot w"></i>' : ''}${SONGDAY[n] ? '<i class="dot"></i>' : ''}</div>`;
+  }
+  return h + '</div>';
+}
+function journalSub(on) {
+  return `<div class="sub"><button class="${on === 'month' ? 'on' : ''}" data-v="month">month</button><button class="${on === 'entries' ? 'on' : ''}" data-v="entries">entries</button>
+    <span class="icons"><span class="ib" title="A random prompt">${ICON.rand}</span><span class="ib" title="Export">${ICON.out}</span></span></div>`;
+}
+function month() {
+  const wrote = WRITE[day], worked = SONGDAY[day];
+  const wd = ['SUN','MON','TUE','WED','THU','FRI','SAT'][(day - 1) % 7];
+  const left = wrote
+    ? `<div class="paperpage"><div class="prompt">${day === 28 ? 'Kettle' : 'Station'}</div><div class="when">10:00 · 214 words</div>
+        <p>The kettle clicks off before it boils, the way it has since the spring. <mark>Steam across the glass</mark> and the garden goes soft behind it, the shed, the line with nothing on it.</p>
+        <p>Your coat is still on the hook. I move it to get to mine and put it back exactly, the sleeve over the collar, like a hand on a shoulder.</p>
+        <p>Sunday on the radio. Somebody's choir. The hall is cold and nobody's in it and I leave the light on anyway — for the road, for whoever's on it.</p></div>`
+    : `<div class="paperpage" style="display:flex;align-items:center;justify-content:center;color:var(--faint)">no writing this day</div>`;
+  const cells = worked ? `<div class="cells">${SECS.map((s, i) => `<i class="${i === 2 ? 'cur' : 'd'}"></i>`).join('')}</div>` : '';
+  return header('journal') + journalSub('month') +
+    `<div class="page"><div class="heading"><span class="arr">‹</span><b>November 2026</b><span class="arr">›</span></div>${monthline()}
+     <div class="block"><div class="left">${left}${cells}</div>
+       <div class="side">
+         <div class="kv"><span>prompt</span><span class="v">${wrote ? (day === 28 ? 'kettle' : 'station') : '—'}</span></div>
+         <div class="kv"><span>time</span><span class="v">${wrote ? '10:00' : '—'}</span></div>
+         <div class="kv"><span>song</span>${worked ? '<u>Rose Road</u>' : '<span>—</span>'}</div>
+         ${worked ? '<div class="notes" style="margin-top:8px">Chorus: lines 1–4. Chords to bar 7.</div>' : ''}
+         <div class="spacer"></div>
+         <div class="date">${wd} ${day} NOV 2026</div>
+         <div class="album"><span>${wrote ? (day === 28 ? 'Kettle' : 'Station') : 'Nothing written'}</span><span class="ii">i</span></div>
+       </div></div></div>` + status();
+}
+function entries() {
+  return header('journal') + journalSub('entries') +
+    `<div class="list"><div class="yr">November 2026</div>${ENTRIES.map(([d, p, x, u]) =>
+      `<div class="erow"><span class="d">${d}</span><span class="p">${p}</span><span class="x">${x}</span><span class="u">${u === '—' ? '—' : `<u style="color:var(--ink)">${u}</u>`}</span></div>`).join('')}</div>` + status();
+}
+
+// ── the song ──────────────────────────────────────────────────────
+function songSub(on, nash) {
+  const s = ['create','lyrics','chords','final'].map(x => `<button class="${x === on ? 'on' : ''}" data-v="${x}">${x}</button>`).join('');
+  return `<div class="sub">${s}<span class="icons">
+    <span class="ib ${on === 'chords' ? 'on' : ''}" title="Play (⇪)">${ICON.play}</span>
+    <span class="ib ${nash ? 'on' : ''}" title="Nashville" data-v="${nash ? 'chords' : 'nash'}">${ICON.nash}</span>
+    <span class="ib" title="Copy">${ICON.copy}</span><span class="ib" title="Export">${ICON.out}</span></span></div>`;
+}
+function secline() {
+  const tot = SECS.reduce((a, s) => a + s.bars.length, 0);
+  return `<div class="dayline" style="grid-template-columns:${SECS.map(s => s.bars.length + 'fr').join(' ')}">${SECS.map(s => {
+    const ch = s.bars.filter(Boolean).length, ly = s.lyr.filter(Boolean).length;
+    const missing = (s.t === 'V' || s.t === 'C') && !ly || ch < s.bars.length;
+    return `<div class="dl sec has ${s.id === sec ? 'cur' : ''}" data-sec="${s.id}"><span class="wd">${s.t} · ${s.bars.length}</span><span class="n">${s.l}</span>
+      <span class="dots">${ly ? '<i class="dot w"></i>' : ''}${ch ? '<i class="dot"></i>' : ''}${missing ? '<i class="dot r"></i>' : ''}</span></div>`;
+  }).join('')}</div>`;
+}
+function songcells() {
+  return `<div class="cells">${SECS.map(s => s.bars.map(b => `<i class="${s.id === sec ? 'cur' : b ? 'd' : ''}"></i>`).join('') + '<i class="gap"></i>').join('')}</div>`;
+}
+function songPage(on, left, side, nash) {
+  const s = SECS.find(x => x.id === sec);
+  const start = SECS.slice(0, SECS.indexOf(s)).reduce((a, x) => a + x.bars.length, 0) + 1;
+  return header('song') + songSub(on, nash) +
+    `<div class="page"><div class="heading"><span class="arr">‹</span><b>${SONG.title}</b><span class="arr">›</span>
+      <span class="facts"><span>key <u>G</u></span><span>92 bpm</span><span>4/4</span><span>capo 2</span></span></div>${secline()}
+     <div class="block"><div class="left">${left}${on === 'final' ? '' : songcells()}</div>
+       <div class="side">${side}<div class="spacer"></div>
+         <div class="date">${on === 'final' ? '8 SECTIONS · 48 BARS · 2:05' : `BARS ${start}–${start + s.bars.length - 1} · ${s.bars.length} BARS`}</div>
+         <div class="album"><span>${on === 'final' ? SONG.title : s.l[0].toUpperCase() + s.l.slice(1)}</span><span class="ii">i</span></div>
+       </div></div></div>` + status('<span>saved</span>');
+}
+function create() {
+  const left = `<div class="paperpage"><div class="prompt">Rose Road</div><div class="when">started 1 Dec · from Kettle, 28 Nov · Radio, 23 Nov</div>
+    <p><b style="font-weight:500;color:var(--ink)">The idea.</b> Someone keeping a house as it was, for a person who isn't coming back down the road.</p>
+    <p><b style="font-weight:500;color:var(--ink)">The hook.</b> Rose Road, take me slow / back the way the river goes.</p>
+    <p><b style="font-weight:500;color:var(--ink)">Pictures.</b> Steam on the window. A coat on the hook. Sunday radio. Every house lit but ours.</p></div>`;
+  const side = `<div class="kv"><span>title</span><span class="v">Rose Road</span></div>
+    <div class="kv"><span>point of view</span><span class="v">first · to you</span></div>
+    <div class="kv"><span>writing</span><span><u>Kettle</u> · <u>Radio</u></span></div>
+    <div class="lab">words from the writing</div>
+    <div class="words" style="margin-top:4px"><span class="w">kettle</span><span class="w">steam</span><span>glass</span><span class="w">coat</span><span>hook</span><span>sleeve</span><span class="w">radio</span><span>choir</span><span>hall</span><span>light</span><span class="w">road</span></div>`;
+  return songPage('create', left, side);
+}
+function lyrics() {
+  sec = sec === 'c1' || sec === 'v1' || sec === 'v2' ? sec : 'v2';
+  const s = SECS.find(x => x.id === sec);
+  const syl = l => l ? Math.max(4, Math.round(l.split(/\s+/).length * 1.25)) : '';
+  const lines = s.lyr.map((l, i) => `<div class="ln ${l ? '' : 'empty'} ${i === 2 ? 'cur' : ''}"><span>${l || 'line ' + (i + 1)}</span><span class="syl">${syl(l)}</span></div>`).join('');
+  const side = `<div class="kv"><span>lines</span><span class="v">${s.lyr.filter(Boolean).length} of 4</span></div>
+    <div class="kv"><span>matches</span><span class="v">verse 1 · 11 11 · 10 8</span></div>
+    <div class="lab">rhymes for “sent”</div>
+    <div class="words" style="margin-top:4px"><span class="w">rent</span><span class="w">went</span><span>meant</span><span>lent</span><span>spent</span><span>bent</span><span style="color:var(--faint)">end · left · tent</span></div>
+    <div class="lab">from the writing</div>
+    <div class="words" style="margin-top:4px"><span>sleeve</span><span>collar</span><span>choir</span><span>shed</span><span>the line with nothing on it</span></div>`;
+  return songPage('lyrics', `<div class="lines">${lines}</div>`, side);
+}
+function chords(nash) {
+  if (!['c1','v1','v2','br'].includes(sec)) sec = 'c1';
+  const s = SECS.find(x => x.id === sec);
+  const name = c => nash ? NASH[c] ?? c : c;
+  const bars = s.bars.map((b, i) => `<div class="bar ${b ? '' : 'empty'} ${i === 6 ? 'sel' : ''}"><span class="ix">${i + 1}</span>${b ? name(b) : '·'}</div>`).join('');
+  const lyr = s.lyr.length ? `<div class="lyr">${s.lyr.filter(Boolean).slice(0, 2).join(' / ')} …</div>` : '';
+  const side = `
+    <div class="kv"><span>in key</span><span></span></div>
+    <div class="chips">${IN_KEY.map(c => `<span class="chip ${c === 'Bm' ? 'on' : ''}">${nash ? ({G:'1',Am:'2m',Bm:'3m',C:'4',D:'5',Em:'6m','F♯°':'7°'})[c] : c}</span>`).join('')}</div>
+    <div class="keyline">key <b>G</b> · detected G 82% <u>↻</u> · <span>ideas</span><span class="on">joins</span><span>bridge</span></div>
+    <div class="joinbox">
+      <div class="h"><b>slide down a semitone</b><span>chorus → verse 2</span><span style="margin-left:auto">↻</span></div>
+      <p class="ctx">Ends on ${nash ? '3m' : 'Bm'}, the iii. The verse opens on ${nash ? '1' : 'G'}. Nothing pulls across.</p>
+      <div class="run"><span class="k">${nash ? '4' : 'C'}</span><span class="k">${nash ? '1' : 'G'}</span><span class="k">${nash ? '3m' : 'Bm'}</span><span>${nash ? '♭2<sup style="font-size:11px">7</sup>' : 'A♭7'}</span><span class="a">→ ${nash ? '1 6m' : 'G Em'}</span></div>
+      <div class="btns"><span class="ghost">▸ hear the join</span><span style="margin-left:auto" class="ghost">cancel</span><button class="go">use</button></div>
+    </div>
+    <div class="kv" style="margin-top:12px"><span>colour</span><span></span></div>
+    <div class="chips">${COLOUR.map(c => `<span class="chip out">${nash ? ({Cm:'4m','E♭':'♭6','F':'♭7','B♭':'♭3','D7sus4':'5<sup>7sus4</sup>'})[c] : c}</span>`).join('')}</div>
+    <div class="kv" style="margin-top:12px"><span>fretboard</span><span>sound on</span></div>
+    <div class="fret">${Array.from({ length: 13 }, (_, i) => `<span class="${i === 2 ? 'd' : ''}"></span>`).join('')}</div>`;
+  return songPage('chords', `<div class="grid">${bars}</div>${lyr}`, side, nash);
+}
+function finalv() {
+  const L = (...segs) => `<p class="l">${segs.map(([c, t]) => `<span class="seg"><span class="c">${c}</span><span class="t">${t}</span></span>`).join('')}</p>`;
+  const sheet = `<div class="print"><h2>Rose Road</h2><div class="facts">G · 92 · capo 2</div>
+    <div class="s">intro</div><div class="bars2">G  Cadd9  G  D</div>
+    <div class="s">verse</div>
+    ${L(['G','Kettle on the '],['Em','window, steam a'],['C','cross the '],['G','glass'])}
+    ${L(['G','Your coat still on the '],['Em','hook where you '],['C','left it '],['D','last'])}
+    ${L(['G','Sunday on the '],['Em','radio, '],['C','nobody in the '],['G','hall'])}
+    <div class="s">chorus</div>
+    ${L(['C','Rose '],['G','Road, '],['D','Rose '],['Em','Road'])}
+    ${L(['C','Every house is '],['G','lit but '],['Bm','ours'])}
+    ${L(['C','Rose '],['G','Road, take me '],['D','slow'])}
+    ${L(['Em','Back the way the '],['D','river '],['G','goes'])}
+    <div class="s">verse 2</div>
+    ${L(['G','Postman with the '],['Em','parcel that I '],['C','never '],['G','sent'])}
+    <div class="s">bridge</div><div class="bars2">Em  C  G  D  ·  Em  C  A♭7</div>
+    <div class="s">outro</div><div class="bars2">G  Cadd9  G</div></div>`;
+  const side = `<div class="kv"><span>chords</span><span class="v">over words</span></div>
+    <div class="kv"><span>numbers</span><span>off</span></div>
+    <div class="kv"><span>capo</span><span class="v">2</span></div>
+    <div class="kv"><span>repeats</span><span class="v">written once</span></div>
+    <div class="kv"><span>missing</span><span>verse 2 <span class="red">2</span></span></div>
+    <div style="display:flex;gap:16px;margin-top:14px;align-items:center"><span class="ghost">copy</span><button class="go">export pdf</button></div>`;
+  return songPage('final', sheet, side);
+}
+
+// ── sheets ────────────────────────────────────────────────────────
+function owSheet() {
+  return `<div class="veil"></div><div class="rsheet">
+    <div class="t"><b>Object writing</b><span>WED 2 DEC · 8:41 left</span></div>
+    <div class="prompt">Window</div>
+    <div class="write">The window over the sink has a crack in the corner that the cold comes through, a thin line of it, like someone breathing on the back of your neck. Outside the bins are out and the street is all wet tarmac and<span class="caret"></span></div>
+    <div class="btns"><span class="ghost">later · esc</span><span class="ghost">new word</span><button class="go">done</button></div></div>`;
+}
+function settingsSheet() {
+  const sw = (a, on) => a.map(x => `<span class="w ${x === on ? 'on' : ''}">${x}</span>`).join('');
+  return `<div class="veil"></div><div class="rsheet">
+    <div class="t"><b>Settings</b><span>⌘,</span></div>
+    <div class="line"><span class="l">play sound</span>${sw(['piano','guitar','ambient'], 'guitar')}</div>
+    <div class="line"><span class="l">fretboard sound</span>${sw(['on','off'], 'on')}</div>
+    <div class="line"><span class="l">chord function</span>${sw(['show','hide'], 'hide')}<span style="color:var(--rebate);margin-left:10px">● home ■ lift ▲ pull ◆ borrowed</span></div>
+    <div class="line"><span class="l">numerals</span>${sw(['show','hide'], 'hide')}</div>
+    <div class="line"><span class="l">object writing</span>${sw(['first thing','only from write'], 'first thing')}</div>
+    <div class="line"><span class="l">account</span><span>signed in · songs in Supabase</span></div>
+    <div class="btns"><button class="go">done</button></div></div>`;
+}
+
+function draw() {
+  outside();
+  let h;
+  switch (view) {
+    case 'songs': h = songs(false); break;
+    case 'open': h = songs(true); break;
+    case 'month': h = month(); break;
+    case 'entries': h = entries(); break;
+    case 'create': h = create(); break;
+    case 'lyrics': h = lyrics(); break;
+    case 'chords': h = chords(false); break;
+    case 'nash': h = chords(true); break;
+    case 'final': h = finalv(); break;
+    case 'ow': h = chords(false) + owSheet(); break;
+    case 'settings': h = chords(false) + settingsSheet(); break;
+  }
+  document.getElementById('win').innerHTML = h;
+}
+document.addEventListener('click', e => {
+  const v = e.target.closest('[data-v]'), tab = e.target.closest('[data-tab]');
+  const d = e.target.closest('[data-day]'), s = e.target.closest('[data-sec]');
+  if (d) { day = +d.dataset.day; return draw(); }
+  if (s) { sec = s.dataset.sec; return draw(); }
+  if (tab) { view = { songs: 'songs', journal: 'month', song: 'chords' }[tab.dataset.tab]; return draw(); }
+  if (v) { view = v.dataset.v; draw(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && (view === 'ow' || view === 'settings')) { view = 'chords'; draw(); } });
+draw();
+</script>
+</body>
+</html>

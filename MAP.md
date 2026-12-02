@@ -947,3 +947,28 @@ code.
   `standalone_ow` mirroring them.** Phase 3 unified the editor and the
   lifecycle, not the storage; an in-song writing is still two records kept
   in step by `syncObjectWritingsToCloud`.
+
+## Journal layout (`src/journal/`, opt-in)
+
+Songsheet in Photo Journal's shape — see `Design/Songsheet Journal.html`.
+Desktop only; `?journal=1` turns it on for the device, `?journal=0` (or
+Settings → layout → classic) turns it off (`journal/flag.ts`, localStorage).
+
+- `App.tsx` keeps every piece of state, autosave and edit handler; when the
+  flag is on it returns `<JournalApp>` with those handlers as props instead of
+  the classic header/main. App's own windows and dialogs are built once as
+  `modals` and rendered by both layouts.
+- `JournalApp.tsx` — running header (SONGS · JOURNAL · SONG), bottom line
+  (save state, `write` with a red 1 until today's object writing exists,
+  settings), `SettingsSheet.tsx` (⌘,).
+- `SongsView.tsx` — the Archive: one row a song, a one-word state from
+  `songState` in `journal/data.ts` (`lyrics?` / `chords?` in red).
+- `DiaryView.tsx` — the month line over `standalone_ow` (ink) and song
+  activity (grey); the day's writing is the "photo".
+- `SongView.tsx` — the song as a month: sections across the top, the chosen
+  section's work on the left, its tools in the side column (the chord
+  selector inline on Chords). Reuses the classic components.
+- `journal.css` — scoped under `.jn`. The face is the `journal` theme in
+  `themes.ts` (never in the picker), applied by `main.tsx` in journal mode.
+- Reads only (`journal/data.ts`); the one write it adds is the song status
+  words in an opened Songs row, the same update the sidebar makes.

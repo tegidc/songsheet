@@ -48,6 +48,11 @@ const sans = (f: string) => `'${f}', ui-sans-serif, system-ui, -apple-system, 'H
 const mono = (f: string) => `'${f}', ui-monospace, 'SF Mono', Menlo, monospace`;
 const display = (f: string, fallback: string) => `'${f}', ${fallback}`;
 
+const JOURNAL_PALETTE: Palette = {
+  bg: "#F5F5F2", ink: "#161616", muted: "#6F6F6B", rule: "#161616", accent: "#B7321B",
+  panel: "#F5F5F2", panelInk: "#161616", panelMuted: "#6F6F6B", panelRule: "#8A8A86",
+};
+
 const SPECS: ThemeSpec[] = [
   {
     id: "swiss", name: "Swiss",
@@ -94,10 +99,22 @@ const SPECS: ThemeSpec[] = [
     titleWeight: 300, titleTracking: "0em", chordTracking: "0em", radius: "12px", radiusBase: "8px",
     fonts: ["Jost:wght@300;400;500;600", "DM+Mono:wght@400"],
   },
+  // The journal layout's own face (see src/journal): Photo Journal's contact
+  // sheet — proof paper, ink, rebate grey, grease-pencil red. Light only, so
+  // its "dark" face is the same paper; never offered in the theme picker.
+  {
+    id: "journal", name: "Journal",
+    light: JOURNAL_PALETTE,
+    darkPalette: JOURNAL_PALETTE,
+    display: sans("IBM Plex Sans"), body: sans("IBM Plex Sans"), label: mono("IBM Plex Mono"),
+    title: sans("IBM Plex Sans"), sheet: mono("IBM Plex Mono"),
+    titleWeight: 500, titleTracking: "-0.01em", chordTracking: "0em", radius: "3px", radiusBase: "0px",
+    fonts: ["IBM+Plex+Sans:wght@400;500;600", "IBM+Plex+Mono:wght@400;500"],
+  },
 ];
 
 /** The three themes, each as its light face — for the picker's swatches. */
-export const THEMES: ThemeDef[] = SPECS.map(s => resolve(s, false));
+export const THEMES: ThemeDef[] = SPECS.filter(s => s.id !== "journal").map(s => resolve(s, false));
 
 function resolve({ light, darkPalette, ...rest }: ThemeSpec, dark: boolean): ThemeDef {
   return { ...rest, ...(dark ? darkPalette : light), dark };
